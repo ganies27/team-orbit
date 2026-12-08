@@ -20,6 +20,12 @@ Phase 1 — Core team MVP (in progress). See the roadmap in
 | Model gateway (LiteLLM) | Not started |
 | Orchestrator | Not started |
 
+## Screens
+
+| Team | Assigning a task |
+| --- | --- |
+| ![Team screen](docs/screenshots/team.png) | ![Task card](docs/screenshots/task-card.png) |
+
 ## Run it
 
 ```bash
