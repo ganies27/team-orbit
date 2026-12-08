@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 48" width="220" height="48">
+  <g transform="translate(24 24)">
+    <ellipse rx="19" ry="8" fill="none" stroke="#5B6CF0" stroke-width="2.5" transform="rotate(-25)"/>
+    <circle r="8" fill="#5B6CF0"/>
+    <circle cx="16" cy="-9" r="3.2" fill="#F08A3C"/>
+    <circle cx="-15" cy="9" r="2.6" fill="#2BA67A"/>
+  </g>
+  <text x="54" y="31" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="20"
+        font-weight="600" fill="#5B6CF0">Team Orbit</text>
+</svg>
