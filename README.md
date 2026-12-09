@@ -2,11 +2,13 @@
 
 **Orchestrated Reasoning & Building Intelligence Technology**
 
-A desktop app for running a team of AI agents (GPT, Gemini, Claude and others) with roles,
-task ownership and review loops. First use: AEC projects, from client documents to a
-reviewed design to a Revit model.
+A desktop app for building a team of AI agents (GPT, Gemini, Claude and others) for any kind
+of work: give each agent a role, assign tasks the way you'd assign them to people, and let the
+team produce, review and fix its work, with you approving the key steps.
 
-Team Orbit is the brain; its sister project **BIM Orbit** (MCP servers for AEC tools) is the hands.
+Team Orbit is general-purpose. Field-specific setups come as **templates** (research report,
+writing, AEC client documents to brief) and **plugins** (tool packs, e.g. AEC / BIM with
+Revit through the sister project **BIM Orbit**).
 
 ## Status
 
@@ -15,16 +17,16 @@ Phase 1 — Core team MVP (in progress). See the roadmap in
 
 | Layer | Status |
 | --- | --- |
-| UI (Streamlit) | Projects, Team, Tasks screens working; Run and Approvals are placeholders |
+| UI (Streamlit) | Projects (with templates and project structure), Team, Tasks working; Run and Approvals are placeholders |
 | Project state (SQLite) | Projects, agents and tasks saved locally |
 | Model gateway (LiteLLM) | Not started |
 | Orchestrator | Not started |
 
 ## Screens
 
-| Team | Assigning a task |
+| New project from a template | Tasks |
 | --- | --- |
-| ![Team screen](docs/screenshots/team.png) | ![Task card](docs/screenshots/task-card.png) |
+| ![New project](docs/screenshots/new-project.png) | ![Tasks](docs/screenshots/tasks.png) |
 
 ## Run it
 
@@ -44,9 +46,11 @@ The app opens at http://localhost:8501. Your data is stored in `data/team_orbit.
 app.py                     Entry point: page setup + navigation
 team_orbit/
   core/                    No UI code here: data and rules only
-    catalog.py             Lists the app offers: models, patterns, sections, roles
-    models.py              Data shapes (Project, Agent, Task) with validation
+    catalog.py             Lists every project shares: models, patterns, tools, plugins
+    models.py              Data shapes (Project, Section, Agent, Task) with validation
+    rules.py               Plain-language checks on tasks and agents
     store.py               Saves and loads data (SQLite)
+    templates.py           Starting points: sections, stages, plugins, starter team
   ui/
     screens/               One file per screen
     registry.py            The list of screens shown in the sidebar
@@ -54,6 +58,11 @@ team_orbit/
 tests/                     Automated checks, run on every push
 docs/                      Architecture and how we work
 ```
+
+## Learn how it works
+
+The **Developer Study Guide** explains what happens behind every screen and every agent call,
+and is updated with each change: https://claude.ai/artifact/5VmtKB4ijRUgjnHSCvtWb8
 
 ## How we work
 

@@ -35,8 +35,9 @@ The app is built so new things are mostly *additions*, not edits.
 | To add... | Do this | Files you touch |
 | --- | --- | --- |
 | A new AI model | Add one line to `MODELS` | `team_orbit/core/catalog.py` |
-| A new project-file section | Add one line to `SECTIONS` | `team_orbit/core/catalog.py` |
 | A new collaboration pattern | Add one line to `PATTERNS` | `team_orbit/core/catalog.py` |
+| A new template (a field of work) | Write a team function, add one `Template` line to `TEMPLATES` | `team_orbit/core/templates.py` |
+| A new plugin (tool pack) | One line in `PLUGINS`, its tools in `TOOLS` with `group` = the plugin key | `team_orbit/core/catalog.py` |
 | A new screen | Create `team_orbit/ui/screens/<name>.py` with a `render()` function, then add one line to `SCREENS` | new file + `team_orbit/ui/registry.py` |
 | A new field on agents or tasks | Add the field **with a default value** to the model | `team_orbit/core/models.py` |
 
@@ -45,6 +46,8 @@ field. A default lets old records load without a migration.
 
 ## Rules of the codebase
 
+- Team Orbit is general-purpose. Nothing field-specific (AEC, writing, research) goes in the
+  core or the screens: it goes in a template or a plugin.
 - `team_orbit/core` never imports Streamlit. Core is the logic; UI only displays it.
   This is what lets us replace Streamlit with React in Phase 4 without rewriting the logic.
 - Screens never touch SQLite directly; they go through `store.py`.

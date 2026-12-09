@@ -1,5 +1,8 @@
 # Team Orbit — Architecture (summary for the code)
 
+**Scope:** Team Orbit is a general-purpose AI team builder. AEC/BIM is one use case, delivered
+as a template and a plugin; the core knows nothing about any field of work.
+
 The full source of truth is the architecture doc:
 https://claude.ai/artifact/SSkArDDnT2xZapnT7u1KK1 (also in the Team Orbit Claude Project).
 This file keeps only what the code depends on, so it can be read next to the code.
@@ -33,10 +36,14 @@ Done when · Needs my approval
 
 Solo · Parallel + merge · Split by scope · Independent check · Review loop
 
-## Project-file sections
+## Project-file sections, stages, templates, plugins
 
-`brief` · `structural_basis` · `structural_design` · `arch_mep_design` · `issues` · `decisions` ·
-`model_status`. An agent may write only the sections it owns.
+Each project has its **own** sections (parts of the shared project file) and stages, set by the
+template it starts from and editable afterwards. `issues` and `decisions` are in every project.
+An agent may write only the sections it owns.
+
+Templates today: Blank · Research report · Writing · AEC: client documents to brief.
+Plugins today: AEC / BIM (IS code library, calculators, Revit via BIM Orbit).
 
 ## Roadmap
 
@@ -53,3 +60,4 @@ Solo · Parallel + merge · Split by scope · Independent check · Review loop
 | --- | --- | --- |
 | 2026-12-08 | Projects, agents and tasks stored as JSON rows in SQLite (`data/team_orbit.db`), same database the project state will use | One local file, matches the "JSON in SQLite" plan; new fields need no migration |
 | 2026-12-08 | `core/` has no Streamlit imports | The Phase 4 React UI can reuse all logic |
+| 2026-12-09 | General-purpose: sections and stages move from the global catalog to each project; field-specific setups become templates and plugins | Team Orbit is for any kind of work; AEC is the first use case, not the scope |
