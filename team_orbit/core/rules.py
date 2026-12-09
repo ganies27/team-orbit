@@ -6,13 +6,13 @@ you can save a half-filled task and finish it later. The orchestrator
 """
 
 from team_orbit.core import catalog
-from team_orbit.core.models import Agent, Task
+from team_orbit.core.models import Agent, Project, Task
 
 NEEDS_REVIEWER = {"review_loop", "independent_check"}
 NEEDS_CONTRIBUTORS = {"parallel_merge", "split_scope"}
 
 
-def check_task(task: Task, agents: dict[str, Agent]) -> list[str]:
+def check_task(task: Task, agents: dict[str, Agent], project: Project) -> list[str]:
     warnings: list[str] = []
     lead = agents.get(task.lead_id) if task.lead_id else None
     reviewer = agents.get(task.reviewer_id) if task.reviewer_id else None
@@ -22,10 +22,15 @@ def check_task(task: Task, agents: dict[str, Agent]) -> list[str]:
     elif not lead.enabled:
         warnings.append(f"{lead.name} is switched off on the Team screen.")
 
+    if task.stage not in project.stages:
+        warnings.append(f"Stage '{task.stage}' isn't one of this project's stages.")
+
     if task.output_section is None:
         warnings.append("Pick the output section this task writes.")
+    elif task.output_section not in project.section_keys():
+        warnings.append(f"Section '{task.output_section}' no longer exists in this project.")
     elif lead and task.output_section not in lead.owns:
-        section = catalog.label(catalog.SECTIONS, task.output_section)
+        section = project.section_label(task.output_section)
         warnings.append(
             f"{lead.name} doesn't own '{section}'. Add it to their sections on the Team screen."
         )
@@ -50,3 +55,11 @@ def check_task(task: Task, agents: dict[str, Agent]) -> list[str]:
                 warnings.append(f"Write down {name}'s scope, so nothing is done twice or missed.")
 
     return warnings
+
+
+def check_agent(agent: Agent, project: Project) -> list[str]:
+    """Problems with an agent's setup, e.g. it owns a section that was removed."""
+    gone = [k for k in agent.owns if k not in project.section_keys()]
+    if gone:
+        return [f"Owns sections that no longer exist: {', '.join(gone)}."]
+    return []

@@ -15,18 +15,19 @@ def _screen_app(screen: str, db_path: str, with_project: bool) -> AppTest:
 
         import streamlit as st
 
+        from team_orbit.core import templates
         from team_orbit.core.models import Project
         from team_orbit.core.store import Store
-        from team_orbit.core.templates import phase1_brief_team
         from team_orbit.ui import components, registry
 
         components.DB_PATH = db_path
         registry.pages()  # sets the link back to Projects
         if with_project and "project_id" not in st.session_state:
             store = components.get_store()
-            p = Project(name="Smoke test")
+            tpl = templates.get("aec_brief")
+            p = templates.apply(tpl, Project(name="Smoke test"))
             store.save(p)
-            agents, tasks = phase1_brief_team(p.id)
+            agents, tasks = tpl.team(p.id)
             for obj in agents + tasks:
                 store.save(obj)
             st.session_state["project_id"] = p.id

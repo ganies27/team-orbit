@@ -71,5 +71,5 @@ def agent_name(agents: dict[str, Agent], agent_id: str | None) -> str:
     return agent.name if agent else "(removed agent)"
 
 
-def section_list(keys: list[str]) -> str:
-    return ", ".join(catalog.label(catalog.SECTIONS, k) for k in keys) or "—"
+def section_list(keys: list[str], project: Project) -> str:
+    return ", ".join(project.section_label(k) for k in keys) or "—"

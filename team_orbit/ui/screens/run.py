@@ -39,7 +39,7 @@ def render() -> None:
     if not tasks:
         st.caption("No tasks yet.")
     for t in tasks:
-        problems = check_task(t, agents)
+        problems = check_task(t, agents, project)
         if problems:
             st.markdown(f":orange[:material/error:] **{t.title}** — {len(problems)} thing(s) "
                         "to fix on the Tasks screen")

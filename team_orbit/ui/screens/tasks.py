@@ -3,11 +3,11 @@
 import streamlit as st
 
 from team_orbit.core import catalog
-from team_orbit.core.models import Agent, Contributor, Task
+from team_orbit.core.models import Agent, Contributor, Project, Task
 from team_orbit.core.rules import check_task
 from team_orbit.ui.components import agent_name, get_store, require_project
 
-EXTRA_INPUTS = ["client documents", "IS code library"]
+EXTRA_INPUTS = ["uploaded files"]
 STATUS_BADGE = {
     "not_started": ":gray-badge[Not started]",
     "working": ":blue-badge[Working]",
@@ -29,22 +29,24 @@ def render() -> None:
         if not agents:
             st.warning("Add agents on the Team screen first.")
         else:
-            task_dialog(Task(project_id=project.id, title="New task"), agents, is_new=True)
+            task_dialog(Task(project_id=project.id, title="New task", stage=project.stages[0]),
+                        agents, project, is_new=True)
 
     if not tasks:
         st.caption("No tasks yet.")
         return
 
-    for stage in catalog.STAGES + sorted({t.stage for t in tasks} - set(catalog.STAGES)):
+    # the project's stages in order, then any stage a task still uses after a rename
+    for stage in project.stages + sorted({t.stage for t in tasks} - set(project.stages)):
         in_stage = sorted((t for t in tasks if t.stage == stage), key=lambda t: t.order)
         if in_stage:
             st.subheader(stage)
             for task in in_stage:
-                _task_row(task, agents)
+                _task_row(task, agents, project)
 
 
-def _task_row(task: Task, agents: dict[str, Agent]) -> None:
-    warnings = check_task(task, agents)
+def _task_row(task: Task, agents: dict[str, Agent], project: Project) -> None:
+    warnings = check_task(task, agents, project)
     with st.container(border=True):
         c = st.columns([3, 2, 2, 2, 2, 1.3], vertical_alignment="center")
         c[0].markdown(f"**{task.title}**  \n{STATUS_BADGE[task.status]}"
@@ -55,12 +57,10 @@ def _task_row(task: Task, agents: dict[str, Agent]) -> None:
         c[1].markdown(f":gray[Lead]  \n{lead}" + (f" +{helpers}" if helpers else ""))
         c[2].markdown(f":gray[Pattern]  \n{catalog.label(catalog.PATTERNS, task.pattern)}")
         c[3].markdown(f":gray[Reviewer]  \n{agent_name(agents, task.reviewer_id)}")
-        output = catalog.label(catalog.SECTIONS, task.output_section) if task.output_section \
-            else "—"
-        c[4].markdown(f":gray[Writes]  \n`{output}`")
+        c[4].markdown(f":gray[Writes]  \n`{project.section_label(task.output_section)}`")
         with c[5]:
             if st.button("Edit", key=f"edit_{task.id}", width="stretch"):
-                task_dialog(task, agents)
+                task_dialog(task, agents, project)
             with st.popover("Delete", width="stretch"):
                 if st.button("Yes, delete", key=f"del_{task.id}", type="primary"):
                     get_store().delete(Task, task.id)
@@ -70,18 +70,20 @@ def _task_row(task: Task, agents: dict[str, Agent]) -> None:
 
 
 @st.dialog("Task", width="large")
-def task_dialog(task: Task, agents: dict[str, Agent], is_new: bool = False) -> None:
+def task_dialog(task: Task, agents: dict[str, Agent], project: Project,
+                is_new: bool = False) -> None:
     k = f"task_{task.id}_"
     ids = list(agents)
     name = lambda i: agents[i].name  # noqa: E731
-    sections = catalog.keys(catalog.SECTIONS)
-    section_label = lambda s: catalog.label(catalog.SECTIONS, s)  # noqa: E731
+    sections = project.section_keys()
+    section_label = project.section_label
 
     title = st.text_input("Task", task.title, key=k + "title")
     a, b = st.columns(2)
-    stage = a.selectbox("Stage", catalog.STAGES,
-                        index=catalog.STAGES.index(task.stage)
-                        if task.stage in catalog.STAGES else 0, key=k + "stage")
+    stages = project.stages
+    stage = a.selectbox("Stage", stages,
+                        index=stages.index(task.stage) if task.stage in stages else 0,
+                        key=k + "stage")
     pattern = b.selectbox("Pattern", catalog.keys(catalog.PATTERNS),
                           index=catalog.keys(catalog.PATTERNS).index(task.pattern),
                           format_func=lambda p: catalog.label(catalog.PATTERNS, p),
@@ -109,7 +111,9 @@ def task_dialog(task: Task, agents: dict[str, Agent], is_new: bool = False) -> N
     ]
 
     a, b = st.columns(2)
-    inputs = a.multiselect("Inputs", EXTRA_INPUTS + sections, default=task.inputs,
+    input_options = EXTRA_INPUTS + sections
+    inputs = a.multiselect("Inputs", input_options,
+                           default=[i for i in task.inputs if i in input_options],
                            format_func=lambda s: s if s in EXTRA_INPUTS else section_label(s),
                            key=k + "inputs")
     output = b.selectbox("Output section", sections, format_func=section_label,
@@ -117,7 +121,7 @@ def task_dialog(task: Task, agents: dict[str, Agent], is_new: bool = False) -> N
                          if task.output_section in sections else None,
                          placeholder="Which section does it write?", key=k + "output")
     done_when = st.text_area("Done when", task.done_when, height=80, key=k + "done",
-                             placeholder="e.g. every value has an IS clause; no open "
+                             placeholder="e.g. every fact has a source; no open "
                                          "Critical/Major issues")
     approval = st.checkbox("Needs my approval", task.needs_approval, key=k + "approval")
 
@@ -126,7 +130,7 @@ def task_dialog(task: Task, agents: dict[str, Agent], is_new: bool = False) -> N
         "reviewer_id": reviewer_id, "contributors": contributors, "inputs": inputs,
         "output_section": output, "done_when": done_when.strip(), "needs_approval": approval,
     })
-    for w in check_task(draft, agents):  # live feedback while filling in
+    for w in check_task(draft, agents, project):  # live feedback while filling in
         st.caption(f":orange[:material/error: {w}]")
 
     if st.button("Create task" if is_new else "Save", type="primary"):

@@ -1,7 +1,11 @@
-"""The lists the app offers in its dropdowns.
+"""The lists the app offers everywhere, whatever the project is about.
 
-To add a model, pattern, section, tool or stage, add one line here.
-Nothing else in the app needs to change: every screen reads from these lists.
+To add a model, pattern, tool or plugin, add one line here. Nothing else in
+the app needs to change: every screen reads from these lists.
+
+What is NOT here: sections and stages. Each project has its own (a writing
+project has 'outline' and 'draft', an AEC project has 'structural_basis'), so
+they live on the Project and come from a template (templates.py).
 """
 
 from dataclasses import dataclass
@@ -12,6 +16,7 @@ class Option:
     key: str  # stored in the database; never rename once used
     label: str  # shown in the UI; safe to change
     help: str = ""
+    group: str = ""  # tools: which plugin provides it ("core" = always available)
 
 
 # Model keys are LiteLLM model names: the gateway (next feature) uses them as-is.
@@ -29,29 +34,22 @@ PATTERNS = [
     Option("split_scope", "Split by scope",
            "Each contributor owns a named part; the Lead assembles."),
     Option("independent_check", "Independent check",
-           "One agent produces, another recalculates; mismatches become issues."),
+           "One agent produces, another redoes it on its own; mismatches become issues."),
     Option("review_loop", "Review loop",
            "Author produces, Reviewer raises issues, author fixes (max 3 rounds)."),
 ]
 
-SECTIONS = [
-    Option("brief", "Brief", "What the client wants, extracted from their documents."),
-    Option("structural_basis", "Structural basis", "Loads, materials, exposure, seismic zone."),
-    Option("structural_design", "Structural design", "Member sizes and reinforcement."),
-    Option("arch_mep_design", "Arch / MEP design"),
-    Option("issues", "Issues", "Review comments and their status."),
-    Option("decisions", "Decisions", "Your approvals and the orchestrator's records."),
-    Option("model_status", "Model status", "What has been built in Revit."),
+# Plugins = optional tool packs for one field of work. A project switches them on.
+PLUGINS = [
+    Option("aec", "AEC / BIM", "IS code library, engineering calculators, Revit via BIM Orbit."),
 ]
 
 TOOLS = [
-    Option("file_reader", "File reader", "Read uploaded client documents."),
-    Option("is_code_library", "IS code library", "Arrives in Phase 2."),
-    Option("calculators", "Calculators", "Beam, column, slab checks. Arrives in Phase 2."),
-    Option("revit", "Revit (BIM Orbit)", "Arrives in Phase 5."),
+    Option("file_reader", "File reader", "Read the project's uploaded files.", "core"),
+    Option("is_code_library", "IS code library", "Arrives in Phase 2.", "aec"),
+    Option("calculators", "Engineering calculators", "Arrives in Phase 2.", "aec"),
+    Option("revit", "Revit (BIM Orbit)", "Arrives in Phase 5.", "aec"),
 ]
-
-STAGES = ["Brief", "Structural", "Arch / MEP", "Modeling"]
 
 
 def keys(options: list[Option]) -> list[str]:
