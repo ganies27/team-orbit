@@ -3,8 +3,8 @@
 **Scope:** Team Orbit is a general-purpose AI team builder. AEC/BIM is one use case, delivered
 as a template and a plugin; the core knows nothing about any field of work.
 
-The full source of truth is the architecture doc:
-https://claude.ai/artifact/SSkArDDnT2xZapnT7u1KK1 (also in the Team Orbit Claude Project).
+The full source of truth is the architecture doc on Google Drive:
+https://docs.google.com/document/d/15QlW3ds481AW9-wv3rNz3R-rHlSqa_RYjo7q5vsw1yw/edit
 This file keeps only what the code depends on, so it can be read next to the code.
 When the architecture changes, update the full doc first, then this summary.
 
@@ -60,4 +60,5 @@ Plugins today: AEC / BIM (IS code library, calculators, Revit via BIM Orbit).
 | --- | --- | --- |
 | 2026-12-08 | Projects, agents and tasks stored as JSON rows in SQLite (`data/team_orbit.db`), same database the project state will use | One local file, matches the "JSON in SQLite" plan; new fields need no migration |
 | 2026-12-08 | `core/` has no Streamlit imports | The Phase 4 React UI can reuse all logic |
+| 2026-12-09 | Project documents (architecture, study guide, change log) live as Google Docs in the Team Orbit Drive folder | One editable place for the owner and for Claude |
 | 2026-12-09 | General-purpose: sections and stages move from the global catalog to each project; field-specific setups become templates and plugins | Team Orbit is for any kind of work; AEC is the first use case, not the scope |
