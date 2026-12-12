@@ -73,6 +73,8 @@ on Google Drive, and updated with every change:
 | [System Architecture & Owner's Guide](https://docs.google.com/document/d/15QlW3ds481AW9-wv3rNz3R-rHlSqa_RYjo7q5vsw1yw/edit) | The design: layers, review loop, roadmap. Source of truth |
 | [Developer Study Guide](https://docs.google.com/document/d/1lZ69AB16TbjE9m-mig6t3MFJIpFOdnv8K4RHPNhfGIg/edit) | How everything works behind the screens, explained for learning |
 | [Change Log](https://docs.google.com/document/d/1uvsm5QE2D05nGLRroTAeQdeMD9wpSXbK7VqlRJqgM1o/edit) | Every change, by date and type |
+| [Existing Tools Study](https://docs.google.com/document/d/1v92LUCJCcTqwE1JSEw0uZRPJU9leSPX5uKkAM_HPH5k/edit) | Ten multi-agent frameworks and builders: what we take from each |
+| [Existing AI Team Applications Study](https://docs.google.com/document/d/1Jgs8VzETSQ_Q2DEJquX4SehXXwLz-7rao7bJJXvUAmE/edit) | Ten ready-to-use AI team apps: who built them, how they work, their gaps |
 
 ## How we work
 
