@@ -101,22 +101,32 @@ def writing_team(pid: str) -> Team:
 # ---------- AEC: client documents to a reviewed brief ----------
 
 def aec_brief_team(pid: str) -> Team:
-    a = _agent(pid, "Doc Reader A", "gemini/gemini-2.5-pro",
-               "Reads client documents and extracts the brief",
-               "Extract requirements, site data, areas and constraints. Quote the page for "
-               "every item. Merge Reader B's findings and list differences.", ["brief"])
-    b = _agent(pid, "Doc Reader B", "anthropic/claude-sonnet-5-5",
-               "Second, independent reader of the client documents",
-               "Read the same documents on your own and extract the brief, so anything "
-               "Reader A misses is caught.", ["brief"])
+    lead = _agent(pid, "Brief Lead", "anthropic/claude-opus-5-5",
+                  "Team lead: assembles the project brief",
+                  "Give each reader their discipline, merge their findings into one brief, "
+                  "and list every conflict between disciplines instead of choosing silently.",
+                  ["brief"])
+    st = _agent(pid, "Structural Reader", "gemini/gemini-2.5-pro",
+                "Reads the structural documents",
+                "Extract loads, grid, materials and member information. Quote the page "
+                "for every item.", ["brief"])
+    ar = _agent(pid, "Architectural Reader", "anthropic/claude-sonnet-5-5",
+                "Reads the architectural drawings",
+                "Extract areas, levels, room data and finishes. Quote the sheet for every item.",
+                ["brief"])
+    mep = _agent(pid, "MEP Reader", "gemini/gemini-2.5-pro", "Reads the MEP drawings",
+                 "Extract services, equipment and routing requirements. Quote the sheet for "
+                 "every item.", ["brief"])
     r = _reviewer(pid)
-    task = Task(project_id=pid, title="Extract the project brief", stage="Brief", lead_id=a.id,
-                contributors=[Contributor(agent_id=b.id, scope="Full independent read")],
-                pattern="parallel_merge", reviewer_id=r.id, inputs=["uploaded files"],
+    task = Task(project_id=pid, title="Extract the project brief", stage="Brief", lead_id=lead.id,
+                contributors=[Contributor(agent_id=st.id, scope="Structural documents"),
+                              Contributor(agent_id=ar.id, scope="Architectural drawings"),
+                              Contributor(agent_id=mep.id, scope="MEP drawings")],
+                pattern="split_scope", reviewer_id=r.id, inputs=["uploaded files"],
                 output_section="brief", needs_approval=True,
-                done_when="Every requirement has a page reference; differences between readers "
-                          "are listed; no open Critical or Major issues.")
-    return [a, b, r], [task]
+                done_when="Every requirement has a sheet or page reference; conflicts between "
+                          "disciplines are listed; no open Critical or Major issues.")
+    return [lead, st, ar, mep, r], [task]
 
 
 TEMPLATES = [
@@ -135,16 +145,15 @@ TEMPLATES = [
               Section(key="draft", label="Draft")],
              ["Outline", "Draft"], team=writing_team),
     Template("aec_brief", "AEC: client documents to brief",
-             "Two document readers and a reviewer turn client documents into a reviewed "
-             "brief. Switches on the AEC / BIM plugin.",
+             "Structural, architectural and MEP readers each read their discipline; a lead "
+             "merges them into one brief and a reviewer checks it. Switches on the AEC plugin.",
              [Section(key="brief", label="Brief", help="What the client wants."),
               Section(key="structural_basis", label="Structural basis",
                       help="Loads, materials, exposure, seismic zone."),
               Section(key="structural_design", label="Structural design",
                       help="Member sizes and reinforcement."),
-              Section(key="arch_mep_design", label="Arch / MEP design"),
-              Section(key="model_status", label="Model status", help="What is built in Revit.")],
-             ["Brief", "Structural", "Arch / MEP", "Modeling"], plugins=["aec"],
+              Section(key="arch_mep_design", label="Arch / MEP design")],
+             ["Brief", "Structural", "Arch / MEP"], plugins=["aec"],
              team=aec_brief_team),
 ]
 

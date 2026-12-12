@@ -41,14 +41,13 @@ PATTERNS = [
 
 # Plugins = optional tool packs for one field of work. A project switches them on.
 PLUGINS = [
-    Option("aec", "AEC / BIM", "IS code library, engineering calculators, Revit via BIM Orbit."),
+    Option("aec", "AEC / BIM", "IS code library and engineering calculators."),
 ]
 
 TOOLS = [
     Option("file_reader", "File reader", "Read the project's uploaded files.", "core"),
     Option("is_code_library", "IS code library", "Arrives in Phase 2.", "aec"),
     Option("calculators", "Engineering calculators", "Arrives in Phase 2.", "aec"),
-    Option("revit", "Revit (BIM Orbit)", "Arrives in Phase 5.", "aec"),
 ]
 
 

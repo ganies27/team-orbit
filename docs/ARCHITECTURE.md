@@ -1,7 +1,11 @@
 # Team Orbit — Architecture (summary for the code)
 
-**Scope:** Team Orbit is a general-purpose AI team builder. AEC/BIM is one use case, delivered
-as a template and a plugin; the core knows nothing about any field of work.
+**Scope:** Team Orbit is a general-purpose AI team builder with a simple, chat-app-like UI:
+new project, add agents, assign roles and a task, and the team discusses, works, reviews and
+delivers. It is modelled on a human team: a lead, contributors with a share of the work, a
+quality checker, and decisions made together. AEC is one use case, delivered as a template and a
+plugin. BIM Orbit (MCP servers for Revit and other AEC tools) is a separate project and is out
+of scope for now; a link to it may come much later.
 
 The full source of truth is the architecture doc on Google Drive:
 https://docs.google.com/document/d/15QlW3ds481AW9-wv3rNz3R-rHlSqa_RYjo7q5vsw1yw/edit
@@ -17,7 +21,7 @@ When the architecture changes, update the full doc first, then this summary.
 | Model gateway | One function that calls any model; keys, retries, cost | LiteLLM | 1 |
 | Project state | Shared project file, versioned | JSON sections in SQLite | 1 |
 | Knowledge | IS codes and project docs, searchable | RAG + ChromaDB | 2 |
-| Tools | Calculators, file readers, Revit | Python functions; BIM Orbit MCP | 2, 5 |
+| Tools | File readers, calculators, plugin tools | Python functions; MCP | 2 |
 
 ## Five screens
 
@@ -43,7 +47,7 @@ template it starts from and editable afterwards. `issues` and `decisions` are in
 An agent may write only the sections it owns.
 
 Templates today: Blank · Research report · Writing · AEC: client documents to brief.
-Plugins today: AEC / BIM (IS code library, calculators, Revit via BIM Orbit).
+Plugins today: AEC (IS code library, calculators).
 
 ## Roadmap
 
@@ -52,7 +56,7 @@ Plugins today: AEC / BIM (IS code library, calculators, Revit via BIM Orbit).
 2. **Knowledge and tools** — IS code RAG, calculation functions, structural agents.
 3. **Control** — approval gates, version compare, cost and budget, templates, parallel branches.
 4. **Polished app** — React canvas, desktop installer.
-5. **Revit** — Modeler agent builds the approved design in Revit through BIM Orbit.
+5. **Team behaviour** — kickoff discussion, work shares (60/40), QC role, team decisions, chat-style project UI.
 
 ## Decisions made while building
 
@@ -60,5 +64,6 @@ Plugins today: AEC / BIM (IS code library, calculators, Revit via BIM Orbit).
 | --- | --- | --- |
 | 2026-12-08 | Projects, agents and tasks stored as JSON rows in SQLite (`data/team_orbit.db`), same database the project state will use | One local file, matches the "JSON in SQLite" plan; new fields need no migration |
 | 2026-12-08 | `core/` has no Streamlit imports | The Phase 4 React UI can reuse all logic |
+| 2026-12-12 | BIM Orbit removed from Team Orbit's scope and roadmap; Phase 5 becomes team behaviour (kickoff discussion, work shares, QC, decisions) | Team Orbit is general-purpose; BIM Orbit is a separate project |
 | 2026-12-09 | Project documents (architecture, study guide, change log) live as Google Docs in the Team Orbit Drive folder | One editable place for the owner and for Claude |
 | 2026-12-09 | General-purpose: sections and stages move from the global catalog to each project; field-specific setups become templates and plugins | Team Orbit is for any kind of work; AEC is the first use case, not the scope |

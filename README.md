@@ -6,9 +6,13 @@ A desktop app for building a team of AI agents (GPT, Gemini, Claude and others) 
 of work: give each agent a role, assign tasks the way you'd assign them to people, and let the
 team produce, review and fix its work, with you approving the key steps.
 
-Team Orbit is general-purpose. Field-specific setups come as **templates** (research report,
-writing, AEC client documents to brief) and **plugins** (tool packs, e.g. AEC / BIM with
-Revit through the sister project **BIM Orbit**).
+Team Orbit is general-purpose: any kind of work. It works like a chat app you already know:
+open a new project, add AI agents, give each a role and responsibilities, assign the task, and
+the agents discuss, divide the work, review each other and deliver, the way a human team with a
+lead, contributors and a quality checker would.
+
+Field-specific setups come as **templates** (research report, writing, AEC client documents to
+brief) and **plugins** (tool packs, e.g. AEC with an IS code library and calculators).
 
 ## Status
 
