@@ -1,0 +1,8 @@
+[theme]
+primaryColor = "#5B6CF0"
+
+[client]
+toolbarMode = "minimal"   # hides the "Deploy" button
+
+[browser]
+gatherUsageStats = false  # no usage data sent to Streamlit
